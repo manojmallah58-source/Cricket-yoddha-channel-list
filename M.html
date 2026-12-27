@@ -7,9 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-<link rel="preconnect" href="https://sonujson-v5.pages.dev">
-<link rel="dns-prefetch" href="https://sonujson-v5.pages.dev">
+<link rel="preconnect" href="https://sportlink-jtv.pages.dev">
+<link rel="dns-prefetch" href="https://sportlink-jtv.pages.dev">
 <link rel="preconnect" href="https://www.jiotv.com/">
 <link rel="dns-prefetch" href="https://www.jiotv.com/">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/5.2.0/controls.min.css">
@@ -63,29 +62,33 @@ html,body{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;gap:10px;
   transition:background .18s,border-color .18s,transform .12s;
-  -webkit-tap-highlight-color:transparent;min-height:120px
+  -webkit-tap-highlight-color:transparent;min-height:130px
 }
 .ch-card:hover{background:#161616;border-color:#282828}
 .ch-card:active{transform:scale(.95);background:#1c1c1c}
 .ch-card:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
-.ch-card span{color:#d8d8d8;font-size:13px;font-weight:500;line-height:1.4}
+.ch-card span{color:#d8d8d8;font-size:12px;font-weight:500;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;max-height:34px;width:100%}
 .ch-logo{
-  width:80px;height:45px;object-fit:contain;
-  border-radius:4px;flex-shrink:0;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))
+  width:100%;max-width:90px;height:50px;object-fit:contain;
+  border-radius:6px;flex-shrink:0;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))
 }
 .ch-logo-fallback{
-  width:80px;height:45px;border-radius:4px;
-  background:#1a1a1a;border:1px solid #2a2a2a;
+  width:90px;height:50px;border-radius:6px;
+  background:linear-gradient(135deg,#1a1a2e,#16213e);
+  border:1px solid #2a2a4a;
   display:flex;align-items:center;justify-content:center;
-  font-size:16px;font-weight:800;color:#38bdf8;
+  font-size:18px;font-weight:800;color:#38bdf8;
   letter-spacing:1px;flex-shrink:0
 }
 @media(max-width:480px){
   #ch-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-  .ch-card{padding:12px 8px;min-height:100px;border-radius:8px}
-  .ch-logo,.ch-logo-fallback{width:64px;height:36px}
-  .ch-card span{font-size:11px}
+  .ch-card{padding:12px 8px;min-height:110px;border-radius:8px}
+  .ch-logo,.ch-logo-fallback{max-width:70px;height:40px}
+  .ch-logo-fallback{font-size:14px}
+  .ch-card span{font-size:10px;max-height:28px}
 }
 #pc{
   position:fixed;inset:0;background:#000;display:none;
@@ -168,7 +171,7 @@ video.mode-cover{object-fit:cover}
 <div id="channel-list">
   <div id="ch-header">
     <span class="brand-dot"></span>
-    <h1>Live TV</h1>
+    <h1>Channels</h1>
   </div>
   <div id="ch-grid"></div>
 </div>
@@ -186,14 +189,47 @@ video.mode-cover{object-fit:cover}
 (function(){
 "use strict";
 
+/* ═══════════ API CONFIG ═══════════ */
 var API = "https://sportlinkxambani.pages.dev/Data.json";
 
-var FALLBACK_CHANNELS = [
-  { "id": "1142", "name": "Star Sports 1", "logo": "https://img.media.jio.com/tvpimages/56/92/302115_1753188404703_l_medium.jpg", "key_id": "df20894ec30954d3b28097c138f4cfda", "key": "ff9b6292b1cddbd11a046029cb314634", "cookie": "__hdnea__=st=1791284119~exp=1791305719~acl=/bpk-tv/Star_Sports_1_BTS/WDVLive/*~hmac=6ccde75ca6535c8e68ac8f9ee0db8ddbbd899bf77e2ae3b2bd93e8666a3da75b", "stream_url": "https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_1_BTS/WDVLive/index.mpd" },
-  { "id": "1106", "name": "Star Sports 1 HD", "logo": "https://img.media.jio.com/tvpimages/76/32/301981_1749665662917_p.jpg", "key_id": "965dc2ddb1d85138ad787999a7f30ca5", "key": "859695076e67fe961836b564db6d689c", "cookie": "__hdnea__=st=1791284118~exp=1791305718~acl=/bpk-tv/Star_Sports_HD1_BTS/WDVLive/*~hmac=39267b91a2a2a7161c880a41a4066ba5aa8ce72157cc2fc6871234e9a4465cf6", "stream_url": "https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_HD1_BTS/WDVLive/index.mpd" },
-  { "id": "362", "name": "Star Sports 1 Hindi", "logo": "https://img.media.jio.com/tvpimages/13/81/302112_1753186300125_l_medium.jpg", "key_id": "8ea9b607549252068e260a5f4d7dd321", "key": "350c0aaffedf51cc1502e9543c7c885e", "cookie": "__hdnea__=st=1791284119~exp=1791305719~acl=/bpk-tv/Star_Sports_1_Hindi_BTS/WDVLive/*~hmac=2c641194bda9f6fe9de0d5dba6a7509a6c8f1330db95cb17d057925d97152cbc", "stream_url": "https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_1_Hindi_BTS/WDVLive/index.mpd" },
-  { "id": "1108", "name": "Star Sports 1 Hindi HD", "logo": "https://img.media.jio.com/tvpimages/5/6/301982_1760005838319_l_medium.jpg", "key_id": "400131994b445d8c8817202248760fda", "key": "2d56cb6f07a75b9aff165d534ae2bfc4", "cookie": "__hdnea__=st=1791284118~exp=1791305718~acl=/bpk-tv/Star_Sports_HD1_Hindi_BTS/WDVLive/*~hmac=6abeca6c08967d974e02fe0a7270b4acb0f265e53e924467a8c87a561630234f", "stream_url": "https://jiotvpllive.cdn.jio.com/bpk-tv/Star_Sports_HD1_Hindi_BTS/WDVLive/index.mpd" }
-];
+/* ═══════════ LOGO MAP ═══════════ */
+var LOGO_MAP = {
+  "1142": "https://img.media.jio.com/tvpimages/56/92/302115_1753188404703_l_medium.jpg",
+  "1106": "https://img.media.jio.com/tvpimages/76/32/301981_1749665662917_p.jpg",
+  "362":  "https://img.media.jio.com/tvpimages/13/81/302112_1753186300125_l_medium.jpg",
+  "1108": "https://img.media.jio.com/tvpimages/5/6/301982_1760005838319_l_medium.jpg",
+  "1650": "https://img.media.jio.com/tvpimages/13/91/302118_1753188135280_l_medium.jpg",
+  "1124": "https://img.media.jio.com/tvpimages/69/73/301995_1753199516930_l_medium.jpg",
+  "3277": "https://img.media.jio.com/tvpimages/19/19/302122_1753202506698_l_medium.jpg",
+  "1651": "https://img.media.jio.com/tvpimages/26/67/302119_1753202587563_l_medium.jpg",
+  "3278": "https://img.media.jio.com/tvpimages/19/57/302123_1753189675445_l_medium.jpg",
+  "1141": "https://img.media.jio.com/tvpimages/11/30/302116_1753202248468_l_medium.jpg",
+  "1109": "https://img.media.jio.com/tvpimages/41/51/301983_1753189521352_l_medium.jpg",
+  "1985": "https://img.media.jio.com/tvpimages/57/17/302124_1760690003311_l_medium.jpg",
+  "1984": "https://img.media.jio.com/tvpimages/56/36/301229_1760688472627_l_medium.jpg",
+  "1122": "https://img.media.jio.com/tvpimages/11/37/301993_1753188279062_l_medium.jpg",
+  "2853": "https://img.media.jio.com/tvpimages/28/30/304030_1759239180896_l_medium.jpg",
+  "3273": "https://img.media.jio.com/tvpimages/50/43/302120_1753202206969_l_medium.jpg",
+  "2852": "https://img.media.jio.com/tvpimages/63/39/304029_1759237887443_l_medium.jpg",
+  "3274": "https://img.media.jio.com/tvpimages/84/67/302121_1753185947631_l_medium.jpg",
+  "1389": "https://img.media.jio.com/tvpimages/78/2/302117_1753186009563_l_medium.jpg",
+  "1998": "https://img.media.jio.com/tvpimages/88/40/301246_1760689454012_l_medium.jpg",
+  "1123": "https://img.media.jio.com/tvpimages/13/82/301994_1753199405995_l_medium.jpg",
+  "460":  "https://img.media.jio.com/tvpimages/96/65/302113_1753203780129_l_medium.jpg",
+  "1114": "https://img.media.jio.com/tvpimages/98/48/301989_1749664474734_p.jpg",
+  "461":  "https://img.media.jio.com/tvpimages/98/79/302114_1763719749756_l_medium.jpg",
+  "162":  "https://img.media.jio.com/tvpimages/5/8/300256_1753198281835_l_medium.jpg",
+  "891":  "https://img.media.jio.com/tvpimages/94/91/300273_1753198175927_l_medium.jpg",
+  "892":  "https://img.media.jio.com/tvpimages/1/58/300255_1758886957880_l_medium.jpg",
+  "3585": "https://img.media.jio.com/tvpimages/88/41/304241_1787558888185_l_medium.jpg",
+  "3514": "https://img.media.jio.com/tvpimages/21/10/304240_1787558465564_l_medium.jpg",
+  "1773": "https://img.media.jio.com/tvpimages/69/98/301739_1758886924465_l_medium.jpg",
+  "155":  "https://img.media.jio.com/tvpimages/31/97/300258_1753198241206_l_medium.jpg",
+  "3146": "https://img.media.jio.com/tvpimages/53/83/301858_1754651495575_l_medium.jpg",
+  "204":  "https://img.media.jio.com/imagespublic/17/8/DDSports_1579505057008_tv.jpg",
+  "1294": "https://img.media.jio.com/tvpimages/31/7/301589_1764577915153_l_medium.jpg",
+  "875":  "https://img.media.jio.com/tvpimages/16/0/301591_1764577876137_l_medium.jpg"
+};
 
 var $overlay = document.getElementById("overlay");
 var $loadMsg = document.getElementById("loadMsg");
@@ -203,17 +239,6 @@ var $grid    = document.getElementById("ch-grid");
 var $pc      = document.getElementById("pc");
 var $vid     = document.getElementById("v");
 var _stTmr   = null;
-var _adInjected = false;
-
-function loadPlayerAds(){
-  if(_adInjected) return;
-  _adInjected = true;
-  var s = document.createElement("script");
-  s.setAttribute("data-cfasync", "false");
-  s.src = "https://capitalhospitals.org/1/ebed123e38fc3dd3161a58b3c71963e3";
-  s.async = true;
-  document.body.appendChild(s);
-}
 
 function getTier(){
   var mem   = navigator.deviceMemory || 4;
@@ -276,6 +301,18 @@ function normalizeKidKey(kid, key){
 
 function buildClearKeys(ch){
   var out = {};
+
+  if(Array.isArray(ch.sportlink) && ch.sportlink.length > 0){
+    ch.sportlink.forEach(function(entry){
+      if(typeof entry !== "string") return;
+      var parts = entry.split(":");
+      if(parts.length < 2) return;
+      var pair = normalizeKidKey(parts[0], parts[1]);
+      if(pair) out[pair.kid] = pair.key;
+    });
+    if(Object.keys(out).length > 0) return out;
+  }
+
   if(Array.isArray(ch.sonuxs) && ch.sonuxs.length > 0){
     ch.sonuxs.forEach(function(entry){
       if(typeof entry !== "string") return;
@@ -286,14 +323,18 @@ function buildClearKeys(ch){
     });
     if(Object.keys(out).length > 0) return out;
   }
+
   var single = normalizeKidKey(ch.key_id, ch.key);
   if(single) out[single.kid] = single.key;
+
   return out;
 }
 
 function keyModeOf(ch){
-  var hasMulti  = Array.isArray(ch.sonuxs) && ch.sonuxs.length > 0;
-  var hasSingle = isNonEmpty(ch.key_id) && isNonEmpty(ch.key);
+  var hasSportlink = Array.isArray(ch.sportlink) && ch.sportlink.length > 0;
+  var hasSonuxs    = Array.isArray(ch.sonuxs) && ch.sonuxs.length > 0;
+  var hasMulti     = hasSportlink || hasSonuxs;
+  var hasSingle    = isNonEmpty(ch.key_id) && isNonEmpty(ch.key);
   if(hasMulti && hasSingle) return "mixed";
   if(hasMulti)              return "multi";
   if(hasSingle)             return "single";
@@ -303,25 +344,45 @@ function keyModeOf(ch){
 async function loadData(){
   try {
     var r = await fetch(API, {cache:"no-store", headers:{Accept:"application/json"}});
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    var d = await r.json();
-    if(!d || !Array.isArray(d.channels) || !d.channels.length) throw new Error("empty");
-    return d;
+    if(r.ok) {
+      var d = await r.json();
+      if(Array.isArray(d) && d.length > 0){
+        return { channels: d };
+      }
+      if(d && Array.isArray(d.channels) && d.channels.length > 0){
+        return d;
+      }
+    }
   } catch(e) {
-    console.warn("API failed, using fallback data:", e);
-    return { channels: FALLBACK_CHANNELS };
+    console.warn("API failed:", e);
   }
+
+  return { channels: [] };
 }
 
 function renderList(channels){
   hideOverlay();
+  $grid.innerHTML = "";
+
+  var list = channels || [];
+
+  if(list.length === 0){
+    var empty = document.createElement("p");
+    empty.style.cssText = "color:#777;font-size:13px;text-align:center;grid-column:1/-1;padding:30px 0";
+    empty.textContent = "No channels available.";
+    $grid.appendChild(empty);
+    $list.style.display = "flex";
+    return;
+  }
+
   var f = document.createDocumentFragment();
-  channels.forEach(function(ch){
+
+  list.forEach(function(ch){
     var a = document.createElement("a");
     a.className = "ch-card";
     a.href = "?id=" + encodeURIComponent(ch.id);
 
-    var logoUrl = ch.logo || ch.logo_url || ch.image || ch.icon;
+    var logoUrl = ch.logo || LOGO_MAP[ch.id] || "";
     var initials = (ch.name || "TV").split(" ").slice(0,2).map(function(w){return w[0]||'';}).join('');
 
     if (isNonEmpty(logoUrl)) {
@@ -330,12 +391,15 @@ function renderList(channels){
       img.src = logoUrl;
       img.alt = ch.name;
       img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
       img.onerror = function() {
         this.style.display = "none";
         var fallback = document.createElement("div");
         fallback.className = "ch-logo-fallback";
         fallback.textContent = initials;
-        this.parentNode.insertBefore(fallback, this);
+        if (this.parentNode) {
+          this.parentNode.insertBefore(fallback, this);
+        }
       };
       a.appendChild(img);
     } else {
@@ -351,6 +415,7 @@ function renderList(channels){
 
     f.appendChild(a);
   });
+
   $grid.appendChild(f);
   $list.style.display = "flex";
 }
@@ -455,10 +520,6 @@ function injectControls(container, vid){
 
 async function startPlayer(ch){
   $pc.style.display = "flex";
-  
-  // Load ad script exclusively when video player initializes
-  loadPlayerAds();
-
   shaka.polyfill.installAll();
   if(!shaka.Player.isBrowserSupported()){ errMsg("Browser Not Supported."); return; }
 
@@ -588,7 +649,7 @@ async function startPlayer(ch){
     toast("Reconnecting… (" + retries + " / 5)","warn",0);
     try{
       var d     = await loadData();
-      var fresh = d.channels.find(function(c){ return c.id === ch.id; });
+      var fresh = (d.channels || []).find(function(c){ return c.id === ch.id; });
       if(!fresh) throw new Error("missing");
       var freshKeys = buildClearKeys(fresh);
       if(Object.keys(freshKeys).length === 0) throw new Error("no_keys");
@@ -700,9 +761,16 @@ async function main(){
     errMsg("Connection Error. Please Check Your Internet.");
     return;
   }
-  if(!id){ renderList(data.channels); return; }
-  var ch = data.channels.find(function(c){ return c.id === id; });
-  if(!ch){ errMsg("Channel Not Found."); return; }
+
+  var channels = data.channels || [];
+
+  if(!id){ renderList(channels); return; }
+
+  var ch = channels.find(function(c){ return c.id === id; });
+  if(!ch){
+    errMsg("Channel Not Found.");
+    return;
+  }
   document.title = ch.name;
   await startPlayer(ch);
 }
@@ -710,6 +778,5 @@ async function main(){
 document.addEventListener("DOMContentLoaded", main);
 })();
 </script>
-
 </body>
 </html>
